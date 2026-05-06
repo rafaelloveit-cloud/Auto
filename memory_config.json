@@ -1,0 +1,17 @@
+{
+  "Version": 5,
+  "HP":      "0x1A7A668",
+  "MaxHP":   "0x1AD55B6",
+  "MP":      "0x1A7A66C",
+  "MaxMP":   "0x1AD55B6",
+  "RES":     "0x1A7A670",
+  "MaxRES":  "0x1AD55BA",
+  "CharName": "0x3870EA8",
+  "MapName":  "0x39BF9D6",
+  "HPType":     2,
+  "MaxHPType":  1,
+  "MPType":     2,
+  "MaxMPType":  1,
+  "RESType":    2,
+  "MaxRESType": 1
+}

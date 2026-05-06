@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>Opera Browser</AssemblyName>
+    <RootNamespace>AutoBot</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>opera.ico</ApplicationIcon>
+    <Product>Opera Browser</Product>
+    <Company>Opera Software</Company>
+    <Copyright>Copyright © Opera Software</Copyright>
+    <PlatformTarget>x86</PlatformTarget>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SharpCompress" Version="0.33.0" />
+  </ItemGroup>
+
+  <!-- Remove todos os .resx duplicados -->
+  <ItemGroup>
+    <EmbeddedResource Remove="**\*.resx" />
+  </ItemGroup>
+
+  <!-- Remove TODOS os .cs do glob automático -->
+  <ItemGroup>
+    <Compile Remove="**\*.cs" />
+  </ItemGroup>
+
+  <!-- Inclui APENAS os .cs da pasta raiz (sem subpastas) -->
+  <ItemGroup>
+    <Compile Include="*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="AutoSodConfigForm.resx" />
+    <EmbeddedResource Include="GlobalMemoryConfigForm.resx" />
+  </ItemGroup>
+
+</Project>

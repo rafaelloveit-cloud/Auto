@@ -1,0 +1,116 @@
+=======================================================
+  AUTOBOT — PATCH: AUTO SOD
+  Arquivo novo:   AutoSodEngine.cs  (já criado)
+  Arquivos a editar: GlobalMemoryConfig.cs, BotInstance.cs, InstanceEngine.cs, BotForm.cs
+=======================================================
+
+─────────────────────────────────────────────────────
+1. GlobalMemoryConfig.cs
+   Adicione o campo SOD_QUEUE_ADDRESS junto com os outros endereços:
+─────────────────────────────────────────────────────
+
+// Dentro da classe GlobalMemoryConfig, junto com HP_OFFSET, MP_OFFSET etc.:
+public static IntPtr SOD_QUEUE_ADDRESS { get; set; } = IntPtr.Zero;
+
+// No método Save() / Load() — adicione a linha junto com os outros campos:
+// "SodQueueAddress" → SOD_QUEUE_ADDRESS
+
+
+─────────────────────────────────────────────────────
+2. BotInstance.cs  →  classe InstanceConfig
+   Adicione a propriedade AutoSodEnabled:
+─────────────────────────────────────────────────────
+
+// Dentro de InstanceConfig, após AutoRebuffEnabled:
+public bool AutoSodEnabled { get; set; } = false;
+
+
+─────────────────────────────────────────────────────
+3. BotInstance.cs  →  classe BotInstance
+   Declare e inicialize o AutoSodEngine:
+─────────────────────────────────────────────────────
+
+// Adicione campo junto com InstanceEngine Engine:
+public AutoSodEngine SodEngine { get; }
+
+// No construtor, após:  Engine = new InstanceEngine(this);
+// Adicione:
+SodEngine = new AutoSodEngine(this);
+
+// No método Start(), após Engine.Start():
+SodEngine.Enabled = Config.AutoSodEnabled;
+SodEngine.Start();
+
+// No método Stop(), após Engine.Stop():
+SodEngine.Stop();
+
+
+─────────────────────────────────────────────────────
+4. BotForm.cs  →  Adicione toggle de AutoSod na UI
+   (na mesma área onde estão os toggles de AutoAttack/AutoPot/AutoRebuff)
+─────────────────────────────────────────────────────
+
+// ── Toggle AutoSod ────────────────────────────────
+var tsSod = new ToggleSwitch { Checked = _inst.Config.AutoSodEnabled };
+tsSod.CheckedChanged += (s, e) =>
+{
+    _inst.Config.AutoSodEnabled    = tsSod.Checked;
+    _inst.SodEngine.Enabled        = tsSod.Checked;
+    _inst.Config.Save(_inst.CharName);
+};
+
+// Label ao lado do toggle:
+var lblSod = new Label
+{
+    Text      = "Auto SOD",
+    ForeColor = Color.FromArgb(80, 220, 180),
+    Font      = new Font("Segoe UI", 9, FontStyle.Bold),
+    AutoSize  = true
+};
+
+// Adicione lblSod e tsSod ao painel, logo abaixo do AutoRebuff
+// (mesma lógica dos outros toggles — ajuste Location conforme o layout)
+
+
+─────────────────────────────────────────────────────
+5. GlobalMemoryConfigForm.cs  (ou onde você configura endereços)
+   Adicione campo para SodQueueAddress:
+─────────────────────────────────────────────────────
+
+// Campo de texto para o endereço:
+var txtSodAddr = new TextBox { Text = GlobalMemoryConfig.SOD_QUEUE_ADDRESS.ToString("X") };
+
+// No botão Salvar:
+GlobalMemoryConfig.SOD_QUEUE_ADDRESS =
+    new IntPtr(Convert.ToInt64(txtSodAddr.Text.Trim(), 16));
+
+
+=======================================================
+  RESUMO DO FLUXO AutoSod
+=======================================================
+
+  [XX:07 / XX:27 / XX:47]
+       ↓
+  AutoSodEngine.OnTick detecta horário de SOD
+       ↓
+  WriteProcessMemory → escreve 1 em SOD_QUEUE_ADDRESS
+       ↓
+  Thread.Sleep(1000) — aguarda 1 segundo
+       ↓
+  PostMessage(ENTER) — confirma o desafio/fila
+       ↓
+  Thread.Sleep(300)
+       ↓
+  PostMessage('O') — entra no SOD
+
+  Log salvo em:  autosod.log  (na pasta do .exe)
+
+=======================================================
+  NOTA SOBRE SOD_QUEUE_ADDRESS
+=======================================================
+
+  Se o endereço ainda não foi encontrado no Cheat Engine,
+  deixe SOD_QUEUE_ADDRESS = IntPtr.Zero.
+  Nesse caso a etapa de escrita na memória é pulada
+  e o bot só envia ENTER + 'O' no horário correto.
+
